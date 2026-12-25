@@ -1,0 +1,1756 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FaceGuard | Security Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --navy: #14213d;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e8edf5;
+            --background: #f5f7fb;
+            --white: #ffffff;
+            --green: #16a36a;
+            --red: #dc4c4c;
+            --orange: #d97706;
+            --shadow: 0 5px 24px rgba(15, 35, 75, 0.045);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 25px;
+        }
+
+        body {
+            font-family: 'DM Sans', Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        button, input {
+            font: inherit;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            width: 250px;
+            background: var(--white);
+            border-right: 1px solid var(--border);
+            position: fixed;
+            inset: 0 auto 0 0;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 10px 32px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb, #1745b5);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            font-weight: 800;
+            box-shadow: 0 5px 12px rgba(37,99,235,.22);
+        }
+
+        .brand-name {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--navy);
+        }
+
+        .brand-subtitle {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 3px;
+            letter-spacing: .7px;
+        }
+
+        .nav-label {
+            color: #9aa6b8;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            padding: 0 12px;
+            margin-bottom: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 12px 13px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            transition: .2s ease;
+        }
+
+        .nav-links a span {
+            font-size: 17px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: var(--primary);
+            background: #edf4ff;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            padding: 17px 12px;
+            background: #f4f7fc;
+            border-radius: 11px;
+        }
+
+        .system-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #16a36a;
+            box-shadow: 0 0 0 4px #dcfce7;
+        }
+
+        .sidebar-bottom p {
+            color: var(--muted);
+            font-size: 10px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        /* MAIN LAYOUT */
+
+        .main {
+            margin-left: 250px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 78px;
+            background: rgba(255,255,255,.94);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 38px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            backdrop-filter: blur(12px);
+        }
+
+        .topbar-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .top-date {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-left: 15px;
+            border-left: 1px solid var(--border);
+        }
+
+        .profile-avatar {
+            width: 35px;
+            height: 35px;
+            background: #eaf1ff;
+            color: var(--primary);
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .profile-info strong {
+            display: block;
+            font-size: 12px;
+        }
+
+        .profile-info small {
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        .content {
+            max-width: 1550px;
+            margin: auto;
+            padding: 34px 38px 50px;
+        }
+
+        /* PAGE INTRO */
+
+        .page-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 27px;
+        }
+
+        .eyebrow {
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 10px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        .page-heading h1 {
+            font-size: 26px;
+            color: var(--navy);
+            letter-spacing: -.7px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            font-size: 13px;
+            margin-top: 7px;
+        }
+
+        .date-chip {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 14px;
+            font-size: 12px;
+            color: #475569;
+            white-space: nowrap;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-message {
+            padding: 13px 16px;
+            border-radius: 9px;
+            margin-bottom: 17px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .flash-success {
+            background: #e9f9f0;
+            color: #137747;
+            border: 1px solid #c7f0d9;
+        }
+
+        .flash-error {
+            background: #fff0f0;
+            color: #b42323;
+            border: 1px solid #ffd2d2;
+        }
+
+        /* STAT CARDS */
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 17px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 21px;
+            box-shadow: var(--shadow);
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(15,35,75,.08);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 38px;
+            height: 38px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            font-size: 17px;
+        }
+
+        .blue-icon { background: #edf3ff; color: #2563eb; }
+        .green-icon { background: #e9f9f0; color: #16a36a; }
+        .red-icon { background: #fff0f0; color: #dc4c4c; }
+        .orange-icon { background: #fff6e8; color: #d97706; }
+
+        .stat-number {
+            font-size: 29px;
+            font-weight: 800;
+            color: var(--navy);
+            margin-top: 15px;
+            letter-spacing: -.7px;
+        }
+
+        .stat-caption {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 5px;
+        }
+
+        /* SECTION CARDS */
+
+        .section {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 25px;
+            margin-bottom: 23px;
+            box-shadow: var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 7px;
+        }
+
+        .section-title {
+            color: var(--navy);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-bottom: 21px;
+        }
+
+        .section-tag {
+            color: var(--primary);
+            background: #edf4ff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        /* CHARTS */
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 18px;
+        }
+
+        .chart-card {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 20px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            color: #334155;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 260px;
+        }
+
+        /* CAMERA */
+
+        .camera-section {
+            background: #111d35;
+            border: none;
+            color: white;
+            overflow: hidden;
+        }
+
+        .camera-section .section-title {
+            color: white;
+        }
+
+        .camera-section .section-description {
+            color: #a7b4cc;
+        }
+
+        .camera-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 11px;
+            background: rgba(255,255,255,.09);
+            border: 1px solid rgba(255,255,255,.1);
+            color: #d5e4ff;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .camera-status .online-dot {
+            width: 7px;
+            height: 7px;
+        }
+
+        .camera-frame {
+            background: #081326;
+            border: 1px solid #2a3b5c;
+            border-radius: 11px;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .camera {
+            width: 100%;
+            max-height: 570px;
+            object-fit: contain;
+            display: block;
+            border-radius: 7px;
+            background: #081326;
+        }
+
+        .camera-caption {
+            color: #9cabc5;
+            font-size: 11px;
+            margin-top: 13px;
+        }
+
+        /* ADMIN PANEL */
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .admin-card {
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 22px;
+            background: #fff;
+            transition: box-shadow .2s;
+        }
+
+        .admin-card:hover {
+            box-shadow: 0 7px 22px rgba(15,35,75,.05);
+        }
+
+        .admin-card-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .admin-card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #edf4ff;
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            font-size: 18px;
+        }
+
+        .admin-card h3 {
+            font-size: 14px;
+            color: var(--navy);
+        }
+
+        .admin-card p {
+            font-size: 12px;
+            line-height: 1.7;
+            color: var(--muted);
+            margin-bottom: 17px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 11px;
+            color: #475569;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 43px;
+            border: 1px solid #dce3ed;
+            border-radius: 8px;
+            padding: 0 13px;
+            font-size: 12px;
+            color: var(--text);
+            outline: none;
+            background: #fbfcfe;
+            transition: .2s;
+        }
+
+        .form-group input:focus {
+            background: white;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37,99,235,.09);
+        }
+
+        .form-group input::placeholder {
+            color: #a0acbc;
+        }
+
+        .primary-button {
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 12px 17px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .primary-button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 5px 13px rgba(37,99,235,.2);
+        }
+
+        .info-note {
+            background: #f0f6ff;
+            border: 1px solid #dceaff;
+            border-left: 3px solid var(--primary);
+            border-radius: 7px;
+            padding: 12px;
+            margin-top: 17px;
+            color: #35578b;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .user-count {
+            background: #f5f8ff;
+            border: 1px solid #e4edff;
+            border-radius: 9px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+
+        .user-count strong {
+            color: var(--primary);
+            font-size: 25px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .user-count span {
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        /* TABLES */
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 580px;
+        }
+
+        th {
+            text-align: left;
+            padding: 13px 15px;
+            color: #718096;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            font-weight: 800;
+            background: #f7f9fc;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 14px 15px;
+            font-size: 12px;
+            color: #475569;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        tbody tr {
+            transition: background .15s;
+        }
+
+        tbody tr:hover {
+            background: #f8faff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            border-radius: 20px;
+            padding: 6px 10px;
+        }
+
+        .status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-granted,
+        .status-registered {
+            background: #e9f9f0;
+            color: #168653;
+        }
+
+        .status-denied {
+            background: #fff0f0;
+            color: #cf3e3e;
+        }
+
+        .danger-button {
+            border: 1px solid #ffd4d4;
+            background: #fff5f5;
+            color: #d14343;
+            padding: 7px 12px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .danger-button:hover {
+            background: #dc4c4c;
+            color: white;
+            border-color: #dc4c4c;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        /* ALERTS */
+
+        .alert-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            background: #fff7f7;
+            border: 1px solid #ffe2e2;
+            border-left: 3px solid var(--red);
+            padding: 14px 16px;
+            border-radius: 8px;
+        }
+
+        .alert strong {
+            font-size: 12px;
+            color: #9f3030;
+        }
+
+        .alert small {
+            color: #a66b6b;
+            font-size: 10px;
+        }
+
+        .alert-label {
+            color: #c23c3c;
+            font-size: 10px;
+            font-weight: 800;
+            background: #ffe7e7;
+            padding: 6px 9px;
+            border-radius: 5px;
+        }
+
+        /* EXPORT */
+
+        .export-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #edf4ff;
+            color: var(--primary);
+            padding: 10px 14px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 800;
+            transition: .2s;
+        }
+
+        .export-button:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .table-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 17px;
+        }
+
+        .table-heading h3 {
+            font-size: 14px;
+            color: var(--navy);
+        }
+
+        /* FOOTER */
+
+        footer {
+            padding: 22px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 10px;
+            border-top: 1px solid var(--border);
+            background: white;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 1150px) {
+            .sidebar {
+                width: 215px;
+            }
+
+            .main {
+                margin-left: 215px;
+            }
+
+            .content {
+                padding: 28px 24px;
+            }
+
+            .topbar {
+                padding: 0 24px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 68px;
+                padding: 20px 9px;
+            }
+
+            .brand {
+                justify-content: center;
+                padding: 0 0 30px;
+            }
+
+            .brand-text,
+            .nav-label,
+            .nav-links a .nav-text,
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .nav-links a {
+                justify-content: center;
+                padding: 13px 5px;
+            }
+
+            .main {
+                margin-left: 68px;
+            }
+
+            .charts-grid,
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .top-date,
+            .profile-info {
+                display: none;
+            }
+
+            .content {
+                padding: 22px 14px;
+            }
+
+            .page-heading {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .page-heading h1 {
+                font-size: 21px;
+            }
+
+            .stats-grid {
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+
+            .section {
+                padding: 17px;
+            }
+
+            .chart-container {
+                height: 220px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">F</div>
+            <div class="brand-text">
+                <div class="brand-name">FaceGuard</div>
+                <div class="brand-subtitle">AI SECURITY SYSTEM</div>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav class="nav-links">
+
+            <a href="#overview" class="active">
+                <span>▦</span>
+                <span class="nav-text">Overview</span>
+            </a>
+
+            <a href="#analytics">
+                <span>▥</span>
+                <span class="nav-text">Analytics</span>
+            </a>
+
+            <a href="#camera">
+                <span>◉</span>
+                <span class="nav-text">Live Monitoring</span>
+            </a>
+
+            <a href="#admin">
+                <span>♙</span>
+                <span class="nav-text">User Management</span>
+            </a>
+
+            <a href="#alerts">
+                <span>♢</span>
+                <span class="nav-text">Security Alerts</span>
+            </a>
+
+            <a href="#logs">
+                <span>☷</span>
+                <span class="nav-text">Access Logs</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-indicator">
+                <span class="online-dot"></span>
+                System Dashboard
+            </div>
+            <p>AI-powered face recognition and access monitoring.</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN -->
+
+    <main class="main">
+
+        <!-- TOP BAR -->
+
+        <div class="topbar">
+
+            <div class="topbar-title">
+                Security Management
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="top-date" id="currentDate"></div>
+
+                <div class="admin-profile">
+                    <div class="profile-avatar">A</div>
+
+                    <div class="profile-info">
+                        <strong>Administrator</strong>
+                        <small>System Manager</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="content">
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <div class="flash-message flash-{{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endwith %}
+
+
+            <!-- PAGE INTRO -->
+
+            <div class="page-heading" id="overview">
+
+                <div>
+                    <div class="eyebrow">Security overview</div>
+                    <h1>Dashboard Overview</h1>
+                    <p>Monitor face recognition activity and system security.</p>
+                </div>
+
+                <div class="date-chip">
+                    ◷ &nbsp; <span id="fullDate"></span>
+                </div>
+
+            </div>
+
+
+            <!-- STATISTICS -->
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total Access Logs</span>
+                        <div class="stat-icon blue-icon">▤</div>
+                    </div>
+                    <div class="stat-number">{{ total }}</div>
+                    <div class="stat-caption">Recorded access attempts</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Access Granted</span>
+                        <div class="stat-icon green-icon">✓</div>
+                    </div>
+                    <div class="stat-number">{{ granted }}</div>
+                    <div class="stat-caption">Recognized registered users</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Access Denied</span>
+                        <div class="stat-icon red-icon">✕</div>
+                    </div>
+                    <div class="stat-number">{{ denied }}</div>
+                    <div class="stat-caption">Unrecognized access attempts</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Security Alerts</span>
+                        <div class="stat-icon orange-icon">!</div>
+                    </div>
+                    <div class="stat-number">{{ alerts|length }}</div>
+                    <div class="stat-caption">Recorded security events</div>
+                </div>
+
+            </div>
+
+
+            <!-- ANALYTICS -->
+
+            <section class="section" id="analytics">
+
+                <div class="section-header">
+                    <h2 class="section-title">Security Analytics</h2>
+                    <span class="section-tag">ACTIVITY REPORT</span>
+                </div>
+
+                <p class="section-description">
+                    Visual overview of access records and recent security activity.
+                </p>
+
+                <div class="charts-grid">
+
+                    <div class="chart-card">
+                        <h3>Access Overview</h3>
+
+                        <div class="chart-container">
+                            <canvas id="accessChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="chart-card">
+                        <h3>Security Activity — Last 7 Days</h3>
+
+                        <div class="chart-container">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- LIVE CAMERA -->
+
+            <section class="section camera-section" id="camera">
+
+                <div class="section-header">
+
+                    <h2 class="section-title">Live Camera Monitoring</h2>
+
+                    <span class="camera-status">
+                        <span class="online-dot"></span>
+                        LIVE FEED
+                    </span>
+
+                </div>
+
+                <p class="section-description">
+                    Real-time face detection, identity verification and access monitoring.
+                </p>
+
+                <div class="camera-frame">
+
+                    <img
+                        class="camera"
+                        src="{{ url_for('video_feed') }}"
+                        alt="Live face recognition camera feed"
+                    >
+
+                </div>
+
+                <p class="camera-caption">
+                    Camera monitoring uses YuNet face detection and SFace recognition.
+                </p>
+
+            </section>
+
+
+            <!-- ADMIN PANEL -->
+
+            <section class="section" id="admin">
+
+                <div class="section-header">
+                    <h2 class="section-title">User Management</h2>
+                    <span class="section-tag">ADMIN PANEL</span>
+                </div>
+
+                <p class="section-description">
+                    Register new participants and manage existing face profiles.
+                </p>
+
+                <div class="admin-grid">
+
+                    <!-- REGISTER USER -->
+
+                    <div class="admin-card">
+
+                        <div class="admin-card-heading">
+                            <div class="admin-card-icon">＋</div>
+                            <h3>Register New User</h3>
+                        </div>
+
+                        <p>
+                            Add a new person to the face recognition system.
+                            The webcam will capture up to 100 face images.
+                        </p>
+
+                        <form
+                            action="{{ url_for('admin_enroll') }}"
+                            method="POST"
+                            onsubmit="return confirmEnrollment();"
+                        >
+
+                            <div class="form-group">
+
+                                <label for="user_id">USER ID</label>
+
+                                <input
+                                    type="text"
+                                    id="user_id"
+                                    name="user_id"
+                                    placeholder="Enter numeric user ID"
+                                    pattern="[0-9]+"
+                                    maxlength="12"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="name">FULL NAME</label>
+
+                                <input
+                                    type="text"
+                                    id="name"
+                                    name="name"
+                                    placeholder="Enter person's full name"
+                                    maxlength="60"
+                                    required
+                                >
+
+                            </div>
+
+                            <button type="submit" class="primary-button">
+                                <span>＋</span>
+                                Register New User
+                            </button>
+
+                        </form>
+
+                        <div class="info-note">
+                            <strong>Enrollment instructions</strong><br>
+                            After submitting, the webcam window will open
+                            on this computer. Look at the camera, slowly
+                            turn your face, and press Q to finish early.
+                        </div>
+
+                    </div>
+
+
+                    <!-- USER MANAGEMENT INFO -->
+
+                    <div class="admin-card">
+
+                        <div class="admin-card-heading">
+                            <div class="admin-card-icon">♙</div>
+                            <h3>Registered User Management</h3>
+                        </div>
+
+                        <p>
+                            View the currently registered participants and
+                            manage their stored face profiles.
+                        </p>
+
+                        <div class="user-count">
+                            <strong>{{ users|length }}</strong>
+                            <span>REGISTERED USERS</span>
+                        </div>
+
+                        <p>
+                            Removing a user also rebuilds the SFace gallery
+                            so that their previous face profile is no longer
+                            used for recognition.
+                        </p>
+
+                        <div class="info-note">
+                            At least one registered user must remain in
+                            the system. Only manage participants who have
+                            consented to face-data collection.
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- REGISTERED USERS TABLE -->
+
+                <div class="table-heading">
+                    <h3>Registered Users</h3>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for user in users %}
+
+                            <tr>
+
+                                <td>#{{ user.id }}</td>
+
+                                <td>
+                                    <strong>{{ user.name }}</strong>
+                                </td>
+
+                                <td>
+                                    <span class="status status-registered">
+                                        Registered
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if users|length > 1 %}
+
+                                    <form
+                                        action="{{ url_for('admin_delete', user_id=user.id) }}"
+                                        method="POST"
+                                        onsubmit="return confirmDelete('{{ user.name|e }}');"
+                                    >
+
+                                        <button
+                                            type="submit"
+                                            class="danger-button"
+                                        >
+                                            Remove User
+                                        </button>
+
+                                    </form>
+
+                                    {% else %}
+
+                                    <span class="empty">
+                                        Primary user
+                                    </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="4" class="empty">
+                                    No registered users found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- SECURITY ALERTS -->
+
+            <section class="section" id="alerts">
+
+                <div class="section-header">
+                    <h2 class="section-title">Security Alerts</h2>
+                    <span class="section-tag">MONITORING</span>
+                </div>
+
+                <p class="section-description">
+                    Review recorded unknown-person and denied-access events.
+                </p>
+
+                <div class="alert-list">
+
+                    {% for alert in alerts %}
+
+                    <div class="alert">
+
+                        <div>
+                            <strong>{{ alert.alert_type }}</strong>
+                            <br>
+                            <small>{{ alert.description }}</small>
+                        </div>
+
+                        <span class="alert-label">
+                            {{ alert.timestamp }}
+                        </span>
+
+                    </div>
+
+                    {% else %}
+
+                    <p class="empty">
+                        No security alerts recorded.
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- ACCESS LOGS -->
+
+            <section class="section" id="logs">
+
+                <div class="section-header">
+                    <h2 class="section-title">Access Logs</h2>
+                    <span class="section-tag">ACTIVITY HISTORY</span>
+                </div>
+
+                <p class="section-description">
+                    View recorded access attempts and their verification results.
+                </p>
+
+                <div class="table-heading">
+
+                    <h3>Recent Access Records</h3>
+
+                    <a
+                        href="{{ url_for('export_logs') }}"
+                        class="export-button"
+                    >
+                        ↓ &nbsp; Download CSV
+                    </a>
+
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Person Name</th>
+                                <th>Status</th>
+                                <th>Confidence</th>
+                                <th>Timestamp</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for log in logs %}
+
+                            <tr>
+
+                                <td>#{{ log.id }}</td>
+
+                                <td>
+                                    <strong>{{ log.person_name }}</strong>
+                                </td>
+
+                                <td>
+
+                                    {% if log.status == 'Granted' %}
+
+                                    <span class="status status-granted">
+                                        Granted
+                                    </span>
+
+                                    {% else %}
+
+                                    <span class="status status-denied">
+                                        Denied
+                                    </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+                                    {{ "%.2f"|format(log.confidence) }}
+                                </td>
+
+                                <td>{{ log.timestamp }}</td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="5" class="empty">
+                                    No access logs available.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+
+        <footer>
+            FaceGuard · AI-Based Face Recognition Security System
+            <br><br>
+            Academic Project Demonstration
+        </footer>
+
+    </main>
+
+
+    <!-- ANALYTICS DATA -->
+
+    <script type="application/json" id="analytics-data">
+        {{ analytics | tojson }}
+    </script>
+
+
+    <script>
+
+        // DATE DISPLAY
+
+        const now = new Date();
+
+        document.getElementById("currentDate").textContent =
+            now.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+
+        document.getElementById("fullDate").textContent =
+            now.toLocaleDateString("en-IN", {
+                weekday: "short",
+                day: "numeric",
+                month: "long",
+                year: "numeric"
+            });
+
+
+        // LOAD ANALYTICS
+
+        const analytics = JSON.parse(
+            document.getElementById("analytics-data").textContent
+        );
+
+
+        // ACCESS OVERVIEW CHART
+
+        new Chart(document.getElementById("accessChart"), {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: ["Granted", "Denied"],
+
+                datasets: [{
+
+                    data: [
+                        analytics.granted_total,
+                        analytics.denied_total
+                    ],
+
+                    backgroundColor: [
+                        "#16a36a",
+                        "#dc4c4c"
+                    ],
+
+                    borderWidth: 0,
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: "72%",
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 20,
+                            font: {
+                                family: "DM Sans",
+                                size: 11
+                            }
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        // DAILY ACTIVITY CHART
+
+        new Chart(document.getElementById("activityChart"), {
+
+            type: "bar",
+
+            data: {
+
+                labels: analytics.chart_labels,
+
+                datasets: [
+
+                    {
+
+                        label: "Granted",
+
+                        data: analytics.granted_data,
+
+                        backgroundColor: "#2563eb",
+
+                        borderRadius: 5,
+                        maxBarThickness: 24
+
+                    },
+
+                    {
+
+                        label: "Denied",
+
+                        data: analytics.denied_data,
+
+                        backgroundColor: "#f59e0b",
+
+                        borderRadius: 5,
+                        maxBarThickness: 24
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: "DM Sans",
+                                size: 10
+                            }
+                        }
+                    },
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0,
+                            font: {
+                                family: "DM Sans",
+                                size: 10
+                            }
+                        },
+
+                        grid: {
+                            color: "#edf0f5"
+                        }
+
+                    }
+
+                },
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom",
+                        labels: {
+                            usePointStyle: true,
+                            padding: 18,
+                            font: {
+                                family: "DM Sans",
+                                size: 11
+                            }
+                        }
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        // ENROLLMENT CONFIRMATION
+
+        function confirmEnrollment() {
+
+            return confirm(
+                "Register this person? The dashboard camera will pause " +
+                "while the new face images are captured."
+            );
+
+        }
+
+
+        // DELETE CONFIRMATION
+
+        function confirmDelete(name) {
+
+            return confirm(
+                "Are you sure you want to remove " + name +
+                "? Their stored face images will also be deleted."
+            );
+
+        }
+
+
+        // ACTIVE NAVIGATION
+
+        const navLinks = document.querySelectorAll(".nav-links a");
+
+        navLinks.forEach(link => {
+
+            link.addEventListener("click", () => {
+
+                navLinks.forEach(item =>
+                    item.classList.remove("active")
+                );
+
+                link.classList.add("active");
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

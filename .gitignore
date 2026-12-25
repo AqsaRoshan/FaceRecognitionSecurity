@@ -1,0 +1,31 @@
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Personal face data and trained biometric files
+dataset/
+trainer/
+sface_gallery.npz
+users.json
+
+# Local database and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Secrets
+.env
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Documents.lnk
